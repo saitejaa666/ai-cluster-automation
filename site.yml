@@ -1,0 +1,32 @@
+---
+- name: Configure AI cluster nodes
+  hosts: ai_nodes
+  become: yes
+
+  tasks:
+    - name: Update system packages
+      apt:
+        update_cache: yes
+        upgrade: dist
+      when: ansible_os_family == "Debian"
+
+    - name: Install basic monitoring tools
+      package:
+        name:
+          - htop
+          - net-tools
+          - python3
+        state: present
+
+    - name: Create monitoring user
+      user:
+        name: monitor
+        shell: /bin/bash
+        create_home: yes
+
+    - name: Copy simple health check script
+      copy:
+        src: check_node.py
+        dest: /home/monitor/check_node.py
+        mode: '0755'
+        owner: monitor
